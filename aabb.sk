@@ -23,6 +23,18 @@ function aabb_center(box: AABB struct) -> Vector:
 function aabb_size(box: AABB struct) -> Vector:
     return ({_box}->max) - ({_box}->min)
 
+function aabb_width(box: AABB struct) -> Number:
+    return (x of ({_box}->max)) - (x of ({_box}->min))
+
+function aabb_height(box: AABB struct) -> Number:
+    return (y of ({_box}->max)) - (y of ({_box}->min))
+
+function aabb_depth(box: AABB struct) -> Number:
+    return (z of ({_box}->max)) - (z of ({_box}->min))
+
+function aabb_volume(box: AABB struct) -> Number:
+    return (aabb_width({_box})) * (aabb_height({_box})) * (aabb_depth({_box}))
+
 function aabb_expand(box: AABB struct, amount: Number) -> AABB struct:
     set {_offset} to vector({_amount}, {_amount}, {_amount})
     return AABB struct instance:
