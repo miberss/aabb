@@ -1,0 +1,85 @@
+import:
+    org.bukkit.util.BoundingBox
+
+struct AABB:
+    min: Vector
+    max: Vector
+
+function aabb_from_points(a: Object, b: Object) -> AABB struct:
+    return AABB struct instance:
+        min: vector_min({_a}, {_b})
+        max: vector_max({_a}, {_b})
+
+function aabb_from_center_size(center: Object, size: Object) -> AABB struct:
+    set {_c} to vector_of({_center})
+    set {_half} to (vector_of({_size})) / 2
+    return AABB struct instance:
+        min: {_c} - {_half}
+        max: {_c} + {_half}
+
+function aabb_center(box: AABB struct) -> Vector:
+    return ({_box}->min + {_box}->max) / 2
+
+function aabb_size(box: AABB struct) -> Vector:
+    return ({_box}->max) - ({_box}->min)
+
+function aabb_expand(box: AABB struct, amount: Number) -> AABB struct:
+    set {_offset} to vector({_amount}, {_amount}, {_amount})
+    return AABB struct instance:
+        min: {_box}->min - {_offset}
+        max: {_box}->max + {_offset}
+
+function aabb_union(a: AABB struct, b: AABB struct) -> AABB struct:
+    return AABB struct instance:
+        min: vector_min(({_a}->min), ({_b}->min))
+        max: vector_max(({_a}->max), ({_b}->max))
+
+function aabb_contains_point(box: AABB struct, point: Object) -> Boolean:
+    if any:
+        (x of {_point}) < (x of ({_box}->min))
+        (y of {_point}) < (y of ({_box}->min))
+        (z of {_point}) < (z of ({_box}->min))
+        (x of {_point}) > (x of ({_box}->max))
+        (y of {_point}) > (y of ({_box}->max))
+        (z of {_point}) > (z of ({_box}->max))
+    then:
+        return false
+    return true
+
+function aabb_intersects(a: AABB struct, b: AABB struct) -> Boolean:
+    if any:
+        (x of ({_a}->min)) > (x of ({_b}->max))
+        (x of ({_a}->max)) < (x of ({_b}->min))
+        (y of ({_a}->min)) > (y of ({_b}->max))
+        (y of ({_a}->max)) < (y of ({_b}->min))
+        (z of ({_a}->min)) > (z of ({_b}->max))
+        (z of ({_a}->max)) < (z of ({_b}->min))
+    then:
+        return false
+    return true
+
+function aabb_to_string(box: AABB struct) -> String:
+    return "AABB(min: %({_box}->min)%, max: %({_box}->max)%)"
+
+function aabb_to_boundingbox(box: AABB struct) -> Object:
+    return BoundingBox.of(({_box}->min), ({_box}->max))
+
+function aabb_from_boundingbox(bb: Object) -> AABB struct:
+    return AABB struct instance:
+        min: {_bb}.getMin()
+        max: {_bb}.getMax()
+
+function aabb_from_entity(target: Entity) -> AABB struct:
+    return aabb_from_boundingbox({_target}.getBoundingBox())
+
+function aabb_from_block(target: Block) -> AABB struct:
+    return aabb_from_boundingbox({_target}.getBoundingBox())
+
+local function vector_of(point: Object) -> Vector:
+    return vector((x of {_point}), (y of {_point}), (z of {_point}))
+
+local function vector_min(a: Object, b: Object) -> Vector:
+    return vector((min((x of {_a}), (x of {_b}))), (min((y of {_a}), (y of {_b}))), (min((z of {_a}), (z of {_b}))))
+
+local function vector_max(a: Object, b: Object) -> Vector:
+    return vector((max((x of {_a}), (x of {_b}))), (max((y of {_a}), (y of {_b}))), (max((z of {_a}), (z of {_b}))))

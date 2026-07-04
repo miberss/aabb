@@ -1,0 +1,4 @@
+name: aabb
+version: 1.0.0
+description: 3D axis-aligned bounding boxes with intersection, containment and Bukkit BoundingBox interop.
+requires: Skript >= 2.15, skript-reflect >= 2.6, oopsk
